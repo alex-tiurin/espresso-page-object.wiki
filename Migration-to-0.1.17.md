@@ -18,6 +18,18 @@ So, what you will need to do to upgrade a version.
 
 0.1.17 `import com.atiurin.espressopageobject.core.espresso.assertion.ViewAssertionConfig`
 
+**ViewAssertionLifecycle**
+
+0.1.16 `import com.atiurin.espressopageobject.core.assertion.ViewAssertionLifecycle`
+
+0.1.17 `import com.atiurin.espressopageobject.core.espresso.assertion.ViewAssertionLifecycle`
+
+**ViewActionLifecycle**
+
+0.1.16 `import com.atiurin.espressopageobject.core.action.ViewActionLifecycle`
+
+0.1.17 `import com.atiurin.espressopageobject.core.espresso.action.ViewActionLifecycle`
+
 ## 2. LifecycleListener
 
 **LifecycleListener** interface was upgraded.  So all implementations of **AbstractLifecycleListener** class should be changed.
