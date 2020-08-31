@@ -1,38 +1,73 @@
 # Espresso page object
 
-Это библиотека, предоставляющая доступ к простому и понятному  DSL для работы с Espresso фреймворком.
-Вам не нужно запоминать новые классы, изучать новый синтаксис. Все действия у вас появляются из коробки.
-Для продвинутых пользователей библиотека предоставляет хорошую возможность в кастомизации и расширении возможностей DSL.
-Стабильных Вам тестов!
+[![Download](https://api.bintray.com/packages/alex-tiurin/espresso-page-object/espressopageobject/images/download.svg)](https://bintray.com/alex-tiurin/espresso-page-object/espressopageobject/_latestVersion)
 
-## Подключение к проекту
-Gradle
-```groovy
-repositories {
-    jcenter()
-}
-    
-dependencies {
-    androidTestImplementation 'com.atiurin.espresso:espressopageobject:0.1.5'
-}
+![Android CI](https://github.com/alex-tiurin/espresso-page-object/workflows/AndroidCI/badge.svg)
+
+This library provides access to nice and simple DSL for Espresso framework.
+You don't need to learn any new classes or special syntax. All magic actions and assertions are provided from crunch.
+Library can be easy customised and extended by advanced user. Wish you only stable tests!
+
+## Russian README is [here](https://github.com/alex-tiurin/espresso-page-object/blob/master/README_RU.md)
+
+## What are the benefits of using the library?
+
+- Stability of all actions and assertions
+- An architectural approach to writing tests
+- Simple and straightforward syntax
+
+The standard Espresso syntax is complex and not intuitive to understand. This is especially evident when interacting with the RecyclerView
+
+Let's look at 2 examples:
+
+1. Click on simple button.
+
+Clear Espresso
+
+```kotlin
+onView(withId(R.id.send_button)).perform(click())
 ```
-Maven
-```
-<dependency>
-  <groupId>com.atiurin.espresso</groupId>
-  <artifactId>espressopageobject</artifactId>
-  <version>0.1.5</version>
-  <type>pom</type>
-</dependency>
+ Espresso page object
+```kotlin
+withId(R.id.send_button).click()
 ```
 
-## AndroidX
+2. Click on RecyclerView list item
 
-Необходимо, чтобы ваш проект использовал AndroidX библиотеки. С android support могут возникнуть проблемы.
+Clear Espresso
 
-## 3 шага для написания теста с использованием espresso-page-object
+```kotlin
+onView(withId(R.id.recycler_friends))
+    .perform(
+        RecyclerViewActions
+            .actionOnItem<RecyclerView.ViewHolder>(
+                hasDescendant(withText("Janice")),
+                click()
+            )
+        )
+```
+ Espresso page object
+```kotlin
+withRecyclerView(withId(R.id.recycler_friends))
+    .atItem(hasDescendant(withText("Janice")))
+    .click()
+```
 
-1. Создайте PageObject class и определите Matcher<View> UI элементов экрана в нем
+## Features
+
+-  [How to interact with RecyclerView](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/en/recyclerview.md)
+-  [AdapterView and onData](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/en/adapterview.md)
+-  [How we reduce flakiness of all actions and assertions](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/en/operations_stability.md)
+-  [Lifecycle listener. Listen all operations and their results.](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/en/lifecycle_listener.md)
+-  [RuleSequence + SetUpTearDownRule. Full control under your tests](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/en/rulesequence_setupterdownrule.md)
+
+## 3 steps to write a test using espresso-page-object
+
+I try to advocate the correct construction of the test framework architecture, the division of responsibilities between the layers and other correct things.
+
+Therefore, I would like to recommend the following approach when your are using the library.
+
+1. Create a PageObject class and specify screen UI elements `Matcher<View>`
 
 ```kotlin
 class ChatPage {
@@ -42,8 +77,9 @@ class ChatPage {
     private val sendMessageBtn = withId(R.id.send_button)
 }
 ```
-Некоторые элементы, такие как заголовки открытого чата, могут вычисляться динамически, в зависимости от данных приложения.
-Тогда для их определния в класс PageObject необходимо добавить метод, возвращающий объект Matcher<View>
+Some elements like chat title could be determined dynamically with application data.
+In this case you need to add a method in PageObject class which will return `Matcher<View>` object.
+
 ```kotlin
 class ChatPage {
     private fun getTitle(title: String): Matcher<View> {
@@ -52,7 +88,7 @@ class ChatPage {
 }
 ```
 
-2. Добавьте методы действий пользоватя в класс PageObject
+2. Describe user step methods in PageObject class.
 
 ```kotlin
 class ChatPage {
@@ -70,16 +106,17 @@ class ChatPage {
     }
 }
 ```
-См. полный код [ChatPage.class](https://github.com/alex-tiurin/espresso-page-object/blob/master/app/src/androidTest/java/com/atiurin/espressopageobjectexample/pages/ChatPage.kt)
+Full code sample [ChatPage.class](https://github.com/alex-tiurin/espresso-page-object/blob/master/app/src/androidTest/java/com/atiurin/espressopageobjectexample/pages/ChatPage.kt)
 
-3. Добавьте действия пользователя в тест
+3. Call user steps in test
 
 ```kotlin
     @Test
     fun friendsItemCheck(){
-        FriendsListPage()
-            .assertName("Janice")
-            .assertStatus("Janice","Oh. My. God")
+        FriendsListPage {
+            assertName("Janice")
+            assertStatus("Janice","Oh. My. God")
+        }
     }
     @Test
     fun sendMessage(){
@@ -89,95 +126,35 @@ class ChatPage {
     }
 ```
 
-См. полный код с примером теста [DemoEspressoTest](https://github.com/alex-tiurin/espresso-page-object/blob/master/app/src/androidTest/java/com/atiurin/espressopageobjectexample/tests/DemoEspressoTest.kt)
+Full code sample [DemoEspressoTest](https://github.com/alex-tiurin/espresso-page-object/blob/master/app/src/androidTest/java/com/atiurin/espressopageobjectexample/tests/DemoEspressoTest.kt)
 
-## Работа с RecyclerView
-Прежде чем начать, определимся с понятиями:
-- RecyclerView - список элементов (есть стандартный класс RecyclerView в Android фреймворке)
-- RecyclerViewItem - один из элементов списка (есть класс RecyclerViewItem в библиотеке espresso-page-object)
-- RecyclerItemChild - дочерний элемент внутри элемента списка (просто понятие, отдельного класса для работы с дочерними элементами нет)
+Use RuleSequence + SetUpTearDownRule to prepare test data.
 
-![RecyclerViewItem](https://github.com/alex-tiurin/espresso-page-object/blob/master/app/img/recyclerViewItem.png)
+In general, it all comes down to the fact that the architecture of your project will look like this.
 
-Если необходимо работать только с элементами списка и нет нужды работать и проверять его дочерние элементы, то создаем метод, который возвращает экземпляр класса RecyclerView
+![Architecture](https://github.com/alex-tiurin/espresso-page-object/blob/master/wiki/img/architecture.png)
 
-```kotlin
-fun getListItem(text: String): RecyclerViewItem {
-    return RecyclerViewItem(
-        withId(R.id.recycler_friends),
-        hasDescendant(allOf(withId(R.id.tv_name),withText(text)))
-    )
+## Add to your project
+Gradle
+```groovy
+repositories {
+    jcenter()
 }
 
-fun someUserAction(): SomePage = apply{
-    getListItem(text).longClick()
-    ...
+dependencies {
+    androidTestImplementation 'com.atiurin.espresso:espressopageobject:0.1.16'
 }
 ```
-
-Если необходимо работать с дочерними элементами списка, то создаем наследника RecyclerViewItem и описываем дочерние элементы:
-
-```kotlin
-class FriendsListPage : Page {
-    val friendsList = withId(R.id.recycler_friends)
-
-    class FriendRecyclerItem(list: Matcher<View>, item: Matcher<View>) : RecyclerViewItem(list, item) {
-        val name = getChildMatcher(withId(R.id.tv_name))
-        val status = getChildMatcher(withId(R.id.tv_status))
-    }
-
-    fun getListItem(title: String): FriendRecyclerItem {
-        return FriendRecyclerItem(
-            withId(R.id.recycler_friends),
-            hasDescendant(allOf(withId(R.id.tv_name),withText(title)))
-        )
-    }
-
-    fun assertStatus(name: String, status: String) = apply {
-        step("Assert friend with name '$name' has status '$status'") {
-            this.getListItem(name).status.hasText(status)
-        }
-    }
-}
+Maven
 ```
-Обратите внимание, что дочерние элементы item создаются с использованием метода **getChildMatcher**
-```kotlin
-val name = getChildMatcher(withId(R.id.tv_name))
+<dependency>
+  <groupId>com.atiurin.espresso</groupId>
+  <artifactId>espressopageobject</artifactId>
+  <version>0.1.16</version>
+  <type>pom</type>
+</dependency>
 ```
-## Особенности
 
-### onData(Matcher<View>)
-Если нужно работать с AdapterView и использовать onData(Matcher<View>)
-```kotlin
+## AndroidX
 
-class SomePage{
-    val adapterElement = onData(withText(R.id.textId))
-}
-```
-Все функции click(), longClick(), isDisplayed() и т.д. будут доступны
-
-### Все действия выполняются через failureHandler
-
-Как это работает? В течении заданного тайм-аута (по умолчанию 5 секунд), при выполнении действия будут перехватываться 2 exception%
-- PerformException
-- NoMatchingViewException
-
-Действие будет повторяться каждые 50мс, пока не выполниться или не достигнет тайм-аут. 
-
-Такой подход позволяет снизить flakiness ваших тестов и поднять их стабильность.
-
-Вы можете отключить подобное поведение добавив перед тестом строки
-```kotlin
-ViewActionsConfig.allowedExceptions.clear()     
-ViewAssertionsConfig.allowedExceptions.clear() 
-```
-Можете расширить список обрабатываемых исключений:
-```kotlin
-ViewActionsConfig.allowedExceptions.add(AmbiguousViewMatcherException::class.java)
-ViewAssertionsConfig.allowedExceptions.add(AmbiguousViewMatcherException::class.java)
-```
-Можете поменять время тайм-аута действия:
-```kotlin
-ViewActionsConfig.ACTION_TIMEOUT = 10000L
-ViewAssertionsConfig.ASSERTION_TIMEOUT = 10000L
-```
+It is required to use AndroidX libraries. You can get some problems with Android Support ones.
